@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phone Screening — Guest &amp; Owner Support</title>
+<style>
+  :root{
+    --ink:#1c2b2d; --ink-soft:#566668; --paper:#f6f4ee; --card:#ffffff;
+    --line:#e3ded3; --teal:#0f6e63; --teal-deep:#0a4f47; --teal-wash:#e7f1ef;
+    --amber:#c4781f; --amber-wash:#fbf0e0; --radius:14px;
+    --shadow:0 1px 2px rgba(28,43,45,.06),0 8px 24px rgba(28,43,45,.06);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.5}
+
+  header.app{position:sticky;top:0;z-index:40;background:rgba(246,244,238,.86);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line)}
+  .bar{max-width:840px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:linear-gradient(135deg,var(--teal),var(--teal-deep));display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;box-shadow:var(--shadow)}
+  .brand h1{font-size:15px;margin:0;line-height:1.15;font-weight:650}
+  .brand p{margin:1px 0 0;font-size:12px;color:var(--ink-soft)}
+
+  .toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;user-select:none;background:#eceadf;border:1px solid var(--line);padding:7px 12px;border-radius:10px}
+  .toggle input{appearance:none;width:34px;height:19px;border-radius:20px;background:#cfcabd;position:relative;cursor:pointer;transition:background .15s;flex:none}
+  .toggle input::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .toggle input:checked{background:var(--teal)}
+  .toggle input:checked::after{left:17px}
+
+  .btn{border:0;cursor:pointer;font:inherit;font-weight:650;font-size:13.5px;padding:9px 16px;border-radius:10px;display:inline-flex;align-items:center;gap:7px;transition:transform .05s,filter .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--teal);color:#fff;box-shadow:var(--shadow)}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line)}
+  .btn-ghost:hover{background:#efece2}
+
+  main{max-width:840px;margin:0 auto;padding:26px 20px 96px}
+  .page-head{margin:6px 0 20px}
+  .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:700;margin:0 0 4px}
+  .page-head h2{margin:0;font-size:23px;font-weight:700;letter-spacing:-.01em}
+  .page-head p{margin:6px 0 0;color:var(--ink-soft);font-size:14.5px;max-width:62ch}
+
+  .meta{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:22px;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+  .field label{display:block;font-size:12px;font-weight:650;color:var(--ink-soft);margin-bottom:5px}
+  .field input{width:100%;font:inherit;font-size:14.5px;color:var(--ink);padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fcfbf7}
+  .field input:focus{outline:2px solid var(--teal-wash);border-color:var(--teal)}
+
+  /* script blocks (opening / closing / tip) */
+  .script-only{transition:opacity .15s}
+  .tip{background:var(--amber-wash);border:1px solid #ecd9bb;border-radius:var(--radius);padding:14px 16px;font-size:13.5px;color:#6b4a16;margin-bottom:18px}
+  .tip b{color:#5a3d10}
+  .script-block{background:var(--teal-wash);border:1px solid #d5e6e2;border-radius:var(--radius);padding:14px 18px;margin-bottom:18px}
+  .script-block .lbl{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-deep);margin:0 0 6px}
+  .script-block p.say{margin:8px 0 0;font-size:15px}
+  .say b{color:var(--teal-deep)}
+
+  .section-label{display:flex;align-items:center;gap:12px;margin:26px 2px 14px;font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--amber)}
+  .section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:14px}
+  .q-top{display:flex;gap:12px;align-items:flex-start}
+  .num{flex:none;width:26px;height:26px;border-radius:8px;background:var(--teal-wash);color:var(--teal-deep);font-weight:700;font-size:12.5px;display:grid;place-items:center;margin-top:1px}
+  .q-text{font-size:15px;font-weight:600;margin:2px 0 0;flex:1}
+  .q-note{display:block;font-size:12.5px;font-weight:500;color:var(--ink-soft);margin-top:4px}
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--teal);padding:2px 7px;border-radius:6px;vertical-align:middle;margin-left:7px}
+
+  .say-line{margin:11px 0 0 38px;font-size:14px;color:var(--teal-deep);background:var(--teal-wash);border-radius:9px;padding:8px 12px}
+  .say-line::before{content:"Say  ";font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--teal);margin-right:4px}
+  .listen{margin:8px 0 0 38px;font-size:12.5px;color:var(--ink-soft);padding-left:11px;border-left:2px solid var(--amber)}
+  .listen b{color:var(--amber);font-weight:700}
+
+  textarea{width:100%;font:inherit;font-size:14.5px;line-height:1.55;color:var(--ink);margin-top:11px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fcfbf7;resize:vertical;min-height:54px}
+  textarea:focus{outline:2px solid var(--teal-wash);border-color:var(--teal)}
+
+  .booking{background:var(--amber-wash);border:1px solid #ecd9bb;border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+  .booking .q-text{margin-bottom:4px}
+  .booking-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  .booking-grid .field input{background:#fff}
+
+  .actions{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(246,244,238,.92);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  .actions-inner{max-width:840px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+  .save-note{font-size:12.5px;color:var(--ink-soft);margin-right:auto}
+  .save-note b{color:var(--teal-deep);font-weight:650}
+
+  /* when prompts hidden */
+  body.hide-script .script-only{display:none}
+
+  @media (max-width:620px){
+    .meta{grid-template-columns:1fr}
+    .booking-grid{grid-template-columns:1fr}
+    .brand{order:-1}
+    main{padding:20px 16px 100px}
+    .say-line,.listen{margin-left:0}
+  }
+
+  /* ---------- PDF: answers only ---------- */
+  @media print{
+    @page{margin:16mm 14mm}
+    body{background:#fff;font-size:11pt}
+    header.app,.actions,.no-print,.script-only{display:none !important}
+    main{max-width:none;padding:0}
+    .q,.meta,.booking{box-shadow:none;break-inside:avoid;border-color:#bbb}
+    textarea{border:0;border-bottom:1px solid #ccc;background:#fff;min-height:auto;resize:none}
+    .page-head p{display:none}
+    .num{background:#eee;color:#222;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="bar">
+    <div class="brand">
+      <div class="logo">BC</div>
+      <div><h1>Phone Screening</h1><p>Bachcare · Guest &amp; Owner Support</p></div>
+    </div>
+    <label class="toggle no-print" title="Show or hide the read-aloud prompts">
+      <input type="checkbox" id="scriptToggle" checked>
+      <span>Show prompts</span>
+    </label>
+  </div>
+</header>
+
+<main>
+  <div class="page-head">
+    <p class="eyebrow">Candidate record</p>
+    <h2 id="role-title-display">Guest &amp; Owner Support</h2>
+    <p class="no-print">Read the prompts, type each answer beneath it. Progress saves automatically. Hit <b>Save as PDF</b> for a clean copy with just the questions and answers — no prompts.</p>
+  </div>
+
+  <div class="meta">
+    <div class="field"><label>Candidate’s name</label><input type="text" data-key="candidate" placeholder="Full name"></div>
+    <div class="field"><label>Email address</label><input type="email" data-key="email" placeholder="name@email.com"></div>
+    <div class="field"><label>Phone number</label><input type="tel" data-key="phone" placeholder="021 234 5678"></div>
+    <div class="field"><label>Role</label><input type="text" data-key="role" value="Guest & Owner Support"></div>
+    <div class="field"><label>Date</label><input type="date" data-key="date"></div>
+    <div class="field"><label>HR team member</label><input type="text" data-key="hr" placeholder="e.g. Erica"></div>
+  </div>
+
+  <div class="tip script-only">
+    <b>Before you dial:</b> have the CV open, allow ~15–20 min, and let them know roughly how long it’ll take. This is a friendly first chat — keep it relaxed. The amber notes are what to listen for; they won’t appear in the PDF.
+  </div>
+
+  <div class="script-block script-only">
+    <p class="lbl">Opening</p>
+    <p class="say"><b>“Hi, is this [name]? This is [your name] from Bachcare, calling about your application for the Guest &amp; Owner Support role — is now still a good time for a quick chat?”</b></p>
+    <p class="say"><b>“Great — this’ll take about 15 minutes. I’ll tell you a bit about us and the role, then run through a few questions. Ask me anything as we go.”</b></p>
+    <p class="say"><b>“So, a quick bit of background: Bachcare manages holiday homes for owners right across New Zealand — we’ve done it for over 20 years and look after more than 1,500 properties in over 300 locations. This role sits in our Guest &amp; Owner Relations team. You’d be the go-to person keeping things running smoothly — resolving owner and guest matters, triaging enquiries, handling booking changes and signing off service requests. It’s phone and email based, working on a rotating roster.”</b></p>
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="section-label">If progressing to interview</div>
+  <div class="booking">
+    <p class="q-text">If the screening goes well and the candidate is suitable to progress, book the interview with <b>Teina</b> and <b>Drew</b>.</p>
+    <div class="booking-grid">
+      <div class="field"><label>Date</label><input type="text" data-key="int_date" placeholder="dd/mm/yyyy"></div>
+      <div class="field"><label>Time</label><input type="text" data-key="int_time" placeholder="e.g. 2:00 pm"></div>
+      <div class="field"><label>Manager</label><input type="text" data-key="int_mgr" placeholder="Teina / Drew"></div>
+    </div>
+  </div>
+
+  <div class="script-block script-only">
+    <p class="lbl">Close</p>
+    <p class="say"><b>“That’s everything from me — thanks so much for your time. The next step would be an interview with our team, and we’ll be in touch either way. Have a great day!”</b></p>
+  </div>
+
+  <div class="section-label">Interviewer use only</div>
+  <div class="q">
+    <div class="q-top"><span class="num">★</span><p class="q-text">Notes &amp; recommendation</p></div>
+    <textarea data-key="notes" rows="4" placeholder="Overall impression, standout points, any concerns, recommendation to progress…"></textarea>
+  </div>
+</main>
+
+<div class="actions no-print">
+  <div class="actions-inner">
+    <span class="save-note" id="save-note">Auto-saving as you type</span>
+    <button class="btn btn-ghost" onclick="clearForm()">Clear form</button>
+    <button class="btn btn-primary" onclick="savePDF()">⤓ Save as PDF</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {k:"q_rights", q:"What are your work rights in NZ?",
+   say:`“First up — what are your work rights here in New Zealand?”`,
+   listen:`Citizen / PR / valid visa. A hard requirement — note it clearly.`},
+  {k:"q_about", q:"Can you tell me a little bit about yourself?",
+   say:`“To kick off — tell me a little bit about yourself.”`,
+   listen:`How they communicate, years in the workforce, what they lead with.`},
+  {k:"q_exp", q:"Can you tell me about your customer service or support experience — especially anything phone or email based?",
+   say:`“Can you tell me about your customer service experience? I’m especially keen to hear about any phone or email-based support you’ve done.”`,
+   listen:`Phone & email support, handling enquiries or complaints, dealing with the public, admin, CRM use.`},
+  {k:"q_employed", q:"Are you currently employed? If not, why?",
+   say:`“Are you currently working? And if not, what happened with your last role?”`,
+   listen:`A straightforward, honest answer about their situation.`},
+  {k:"q_start", q:"When can you start?",
+   say:`“If things go well, when would you be able to start?”`,
+   listen:`Notice period vs. how soon the team needs someone.`},
+  {k:"q_salary", q:"What are your salary expectations?",
+   say:`“What are your salary expectations for a role like this?”`,
+   listen:`A range — check it fits the band before progressing.`},
+  {k:"q_hours", q:"Will you be able to commit to the work hours for this role?",
+   note:"Hours are 8 am–10 pm, across seven days per week on a rotational roster — including evenings and weekends.",
+   key:true,
+   say:`“The hours run between 8 am and 10 pm, seven days a week, on a rotational roster — so evenings and weekends are part of it. Are you able to commit to that?”`,
+   listen:`A clear yes. This is non-negotiable — be upfront now, not later.`},
+  {k:"q_location", q:"Where are you located? Would it be easy for you to get to our offices in Victoria Park?",
+   say:`“Where are you based? Would it be easy to get to our office in Victoria Park, including for early or late shifts?”`,
+   listen:`A commute that’s realistic and sustainable across rotating hours.`},
+  {k:"q_difficult", q:"This role supports both owners and guests, sometimes on tricky matters — a house not fit for purpose, or guest damage. How do you handle difficult customers? Give an example of a conflict you resolved.",
+   say:`“A big part of this job is sorting out tricky situations for owners and guests — say, a home that isn’t up to scratch on arrival, or damage to a property. How do you handle difficult or upset customers? Can you walk me through a time you resolved a conflict?”`,
+   listen:`A real example, de-escalation, empathy, and knowing when to escalate.`},
+  {k:"q_pressure", q:"The role gets busy — juggling enquiries, booking changes and service sign-offs, especially in peak season. How do you stay calm and organised under pressure?",
+   say:`“It can get hectic — triaging enquiries, updating bookings, signing off service requests, all at once during peak times. How do you keep calm and stay on top of things when it’s full-on?”`,
+   listen:`Prioritising, multitasking, composure, attention to detail.`},
+  {k:"q_team", q:"Are you comfortable working both on your own and as part of a team?",
+   say:`“This role means working independently a lot of the time, but also as part of the wider team. Are you comfortable with both?”`,
+   listen:`Genuine comfort working solo and collaborating — the ad calls for both.`},
+  {k:"q_why", q:"Why did you apply for this position?",
+   say:`“Why did you apply for this particular role?”`,
+   listen:`Genuine interest vs. applying for anything going.`},
+  {k:"q_bachcare", q:"Do you know anything about Bachcare?",
+   say:`“Do you know much about Bachcare?”`,
+   listen:`Any homework done. (We’ve managed holiday homes for 20+ years — more than 1,500 properties across 300+ locations, hosting 200,000+ guests a year.)`},
+  {k:"q_crm", q:"Do you have any experience using HubSpot or Freshdesk systems?",
+   say:`“Have you used HubSpot or Freshdesk before — or any similar CRM or ticketing system?”`,
+   listen:`These exact tools, or transferable CRM/ticketing experience.`},
+  {k:"q_ask", q:"Would you like to ask me anything about the role or the business?",
+   say:`“That’s my questions done — is there anything you’d like to ask me about the role or Bachcare?”`,
+   listen:`Thoughtful questions are a good sign of real interest.`},
+];
+
+const qWrap = document.getElementById('questions');
+QUESTIONS.forEach((item,i)=>{
+  const card=document.createElement('div');
+  card.className='q';
+  card.innerHTML=`
+    <div class="q-top">
+      <span class="num">${i+1}</span>
+      <p class="q-text">${item.q}${item.key?'<span class="pill">key</span>':''}${item.note?`<span class="q-note">${item.note}</span>`:''}</p>
+    </div>
+    ${item.say?`<p class="say-line script-only">${item.say}</p>`:''}
+    ${item.listen?`<p class="listen script-only"><b>Listen for:</b> ${item.listen}</p>`:''}
+    <textarea data-key="${item.k}" rows="2" placeholder="Type the candidate’s answer…"></textarea>`;
+  qWrap.appendChild(card);
+});
+
+function grow(el){el.style.height='auto';el.style.height=(el.scrollHeight+2)+'px';}
+document.querySelectorAll('textarea').forEach(t=>t.addEventListener('input',()=>{grow(t);save();}));
+
+/* show / hide prompts */
+const toggle=document.getElementById('scriptToggle');
+toggle.addEventListener('change',()=>{
+  document.body.classList.toggle('hide-script',!toggle.checked);
+  try{localStorage.setItem('bachcare-show-prompts',toggle.checked?'1':'0');}catch(e){}
+});
+
+/* save / load */
+const KEY='bachcare-screening-gos-v1';
+const note=document.getElementById('save-note');
+let saveTimer;
+function save(){
+  try{
+    const data={};
+    document.querySelectorAll('[data-key]').forEach(el=>data[el.dataset.key]=el.value);
+    localStorage.setItem(KEY,JSON.stringify(data));
+    note.innerHTML='<b>Saved</b> in this browser';
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>note.textContent='Auto-saving as you type',1500);
+  }catch(e){note.textContent='Auto-save unavailable (private mode)';}
+}
+function load(){
+  let data={};
+  try{data=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+  document.querySelectorAll('[data-key]').forEach(el=>{
+    if(data[el.dataset.key]!==undefined) el.value=data[el.dataset.key];
+    if(el.dataset.key==='role') roleDisplay(el.value);
+  });
+  if(!data.date){const d=document.querySelector('[data-key="date"]');if(d)d.value=new Date().toISOString().slice(0,10);}
+  document.querySelectorAll('textarea').forEach(grow);
+  try{
+    if(localStorage.getItem('bachcare-show-prompts')==='0'){toggle.checked=false;document.body.classList.add('hide-script');}
+  }catch(e){}
+}
+function roleDisplay(v){document.getElementById('role-title-display').textContent=v||'Guest & Owner Support';}
+document.querySelector('[data-key="role"]').addEventListener('input',e=>roleDisplay(e.target.value));
+document.querySelectorAll('input[data-key]').forEach(i=>i.addEventListener('input',save));
+
+function clearForm(){
+  if(!confirm('Clear all answers? This can’t be undone.'))return;
+  document.querySelectorAll('textarea').forEach(t=>{t.value='';grow(t);});
+  document.querySelectorAll('input[data-key]').forEach(i=>{if(i.dataset.key!=='role')i.value='';});
+  document.querySelector('[data-key="date"]').value=new Date().toISOString().slice(0,10);
+  save();
+}
+
+function savePDF(){
+  const name=(document.querySelector('[data-key="candidate"]').value||'candidate').trim();
+  const prev=document.title;
+  document.title='Phone screening — '+name;
+  setTimeout(()=>{window.print();document.title=prev;},150);
+}
+
+load();
+</script>
+</body>
+</html>
